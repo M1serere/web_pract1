@@ -7,7 +7,7 @@ class Brand(db.Model):
     brand_id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
 
-    products = db.relationship("Product", backref="brand", cascade="all, delete")
+    products = db.relationship("Product", back_populates="brand", cascade="all, delete")
 
     def __repr__(self):
         return f"[id: {self.brand_id}, brand: {self.name}]"
@@ -19,7 +19,7 @@ class Category(db.Model):
     category_id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
 
-    products = db.relationship("Product", backref="category", cascade="all, delete")
+    products = db.relationship("Product", back_populates="category", cascade="all, delete")
 
     def __repr__(self):
         return f"[id: {self.category_id}, category: {self.name}]"
@@ -35,7 +35,9 @@ class Product(db.Model):
     cocoa_percent = db.Column(db.Integer)
     weight_g = db.Column(db.Integer)
 
-    sales = db.relationship("Sale", backref="product", cascade="all, delete")
+    brand = db.relationship("Brand", back_populates="products")
+    category = db.relationship("Category", back_populates="products")
+    sales = db.relationship("Sale", back_populates="product", cascade="all, delete")
 
     def __repr__(self):
         return f"[id: {self.product_id}, product: {self.product_name}]"
@@ -47,7 +49,7 @@ class StoreType(db.Model):
     type_id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
 
-    stores = db.relationship("Store", backref="store_type", cascade="all, delete")
+    stores = db.relationship("Store", back_populates="store_type", cascade="all, delete")
 
     def __repr__(self):
         return f"[id: {self.type_id}, store_type: {self.name}]"
@@ -62,7 +64,8 @@ class Store(db.Model):
     country = db.Column(db.String(100), nullable=False)
     type_id = db.Column(db.Integer, db.ForeignKey("store_type.type_id", ondelete="CASCADE"), nullable=False)
 
-    sales = db.relationship("Sale", backref="store", cascade="all, delete")
+    store_type = db.relationship("StoreType", back_populates="stores")
+    sales = db.relationship("Sale", back_populates="store", cascade="all, delete")
 
     def __repr__(self):
         return f"[id: {self.store_id}, store: {self.store_name}]"
@@ -77,7 +80,7 @@ class Customer(db.Model):
     loyalty_member = db.Column(db.Boolean, nullable=False, default=False)
     join_date = db.Column(db.Date)
 
-    sales = db.relationship("Sale", backref="customer", cascade="all, delete")
+    sales = db.relationship("Sale", back_populates="customer", cascade="all, delete")
 
     def __repr__(self):
         return f"[id: {self.customer_id}, customer_age: {self.age}]"
@@ -97,6 +100,10 @@ class Sale(db.Model):
     revenue = db.Column(db.Float, nullable=False)
     cost = db.Column(db.Float, nullable=False)
     profit = db.Column(db.Float, nullable=False)
+
+    product = db.relationship("Product", back_populates="sales")
+    store = db.relationship("Store", back_populates="sales")
+    customer = db.relationship("Customer", back_populates="sales")
 
     def __repr__(self):
         return f"[id: {self.order_id}, revenue: {self.revenue}]"
