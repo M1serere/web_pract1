@@ -31,8 +31,8 @@ def index():
             Product.cocoa_percent.label("Какао, %"),
             Product.weight_g.label("Вес, г"),
         )
-        .join(Brand, Product.brand_id == Brand.brand_id)
-        .join(Category, Product.category_id == Category.category_id)
+        .join(Product.brand)
+        .join(Product.category)
     )
 
     related_filtered_result = (
@@ -44,9 +44,9 @@ def index():
             Sale.quantity.label("Количество"),
             Sale.revenue.label("Выручка"),
         )
-        .join(Product, Sale.product_id == Product.product_id)
-        .join(Brand, Product.brand_id == Brand.brand_id)
-        .join(Category, Product.category_id == Category.category_id)
+        .join(Sale.product)
+        .join(Product.brand)
+        .join(Product.category)
         .filter(Category.name == "Dark", Sale.quantity >= 4)
         .order_by(Sale.revenue.desc(), Product.product_name)
         .limit(15)
@@ -63,8 +63,8 @@ def index():
             func.round(Sale.quantity * Sale.unit_price * Sale.discount, 2).label("Сумма скидки"),
             Sale.revenue.label("Выручка"),
         )
-        .join(Product, Sale.product_id == Product.product_id)
-        .join(Store, Sale.store_id == Store.store_id)
+        .join(Sale.product)
+        .join(Sale.store)
         .order_by(Sale.revenue.desc(), Sale.order_id)
         .limit(15)
     )
@@ -77,8 +77,8 @@ def index():
             func.round(func.sum(Sale.profit), 2).label("Общая прибыль"),
             func.round(func.max(Sale.revenue), 2).label("Макс. выручка"),
         )
-        .join(Store, Store.type_id == StoreType.type_id)
-        .join(Sale, Sale.store_id == Store.store_id)
+        .join(StoreType.stores)
+        .join(Store.sales)
         .group_by(StoreType.type_id, StoreType.name)
         .order_by(func.sum(Sale.profit).desc())
     )
@@ -90,7 +90,7 @@ def index():
             func.round(func.avg(Sale.revenue), 2).label("Средняя выручка"),
             func.round(func.sum(Sale.profit), 2).label("Общая прибыль"),
         )
-        .join(Sale, Sale.store_id == Store.store_id)
+        .join(Store.sales)
         .filter(Sale.revenue >= 30)
         .group_by(Store.country)
         .having(func.avg(Sale.revenue) >= 31)
@@ -120,7 +120,7 @@ def index():
             product_profit_cte.c.total_profit.label("Общая прибыль"),
         )
         .join(product_profit_cte, product_profit_cte.c.product_id == Product.product_id)
-        .join(Brand, Product.brand_id == Brand.brand_id)
+        .join(Product.brand)
         .filter(product_profit_cte.c.total_profit > average_profit_subquery)
         .order_by(product_profit_cte.c.total_profit.desc(), Product.product_name)
         .limit(15)
